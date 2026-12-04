@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle do Estacionamento</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-8">
+  <main class="max-w-4xl mx-auto">
+    <h1 class="text-2xl font-bold mb-1">Controle do Estacionamento</h1>
+    <p id="resumo" class="text-gray-600 mb-6">Carregando...</p>
+
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+      <table class="w-full text-left">
+        <thead class="bg-gray-50 text-sm text-gray-600">
+          <tr>
+            <th class="p-3">Placa</th>
+            <th class="p-3">Entrada</th>
+            <th class="p-3">Saída</th>
+            <th class="p-3">Permanência</th>
+          </tr>
+        </thead>
+        <tbody id="tabela"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    const API = 'http://localhost:3000';
+
+    function formatarData(iso) {
+      return new Date(iso).toLocaleString('pt-BR');
+    }
+
+    function formatarMinutos(min) {
+      const h = Math.floor(min / 60);
+      const m = min % 60;
+      return h > 0 ? `${h}h ${m}min` : `${m}min`;
+    }
+
+    async function carregar() {
+      try {
+        const resposta = await fetch(`${API}/estadias`);
+        const estadias = await resposta.json();
+
+        const dentro = estadias.filter(e => e.saida === null).length;
+        document.getElementById('resumo').textContent = `${dentro} carro(s) no pátio`;
+
+        // a placa já é validada no backend (só letras e números), então é seguro usar innerHTML
+        document.getElementById('tabela').innerHTML = estadias.length === 0
+          ? '<tr><td colspan="4" class="p-3 text-gray-500">Nenhum registro</td></tr>'
+          : estadias.map(e => `
+              <tr class="border-t">
+                <td class="p-3 font-mono font-semibold">${e.placa}</td>
+                <td class="p-3">${formatarData(e.entrada)}</td>
+                <td class="p-3">${e.saida ? formatarData(e.saida) : '<span class="font-semibold text-green-700">No pátio</span>'}</td>
+                <td class="p-3">${e.minutos !== null ? formatarMinutos(e.minutos) : '-'}</td>
+              </tr>`).join('');
+      } catch {
+        document.getElementById('resumo').textContent = 'Backend fora do ar';
+      }
+    }
+
+    carregar();
+    setInterval(carregar, 5000);
+  </script>
+</body>
+</html>
