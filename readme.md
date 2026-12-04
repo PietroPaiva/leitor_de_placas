@@ -106,13 +106,6 @@ Abra `http://localhost:5500`. O backend precisa estar rodando.
 - O processamento roda na CPU, então a janela da webcam faz uma pausa curta a cada leitura.
 - A API não tem autenticação e o CORS está aberto. Serve para uso local e demonstração.
 
-## O que não foi feito
-
-- Comparação entre EasyOCR e Tesseract.
-- Localização da placa com YOLO.
-- Abrir a webcam pela página (hoje ela abre em uma janela do OpenCV).
-- Cadastro de veículos e controle de autorização.
-- Testes automatizados.
 
 ## Tecnologias
 
