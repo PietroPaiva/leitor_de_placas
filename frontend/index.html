@@ -11,6 +11,15 @@
     <h1 class="text-2xl font-bold mb-1">Controle do Estacionamento</h1>
     <p id="resumo" class="text-gray-600 mb-6">Carregando...</p>
 
+    <form id="formManual" class="bg-white rounded-lg shadow p-4 mb-2 flex flex-wrap gap-2 items-center">
+      <input id="placaManual" maxlength="8" required placeholder="Placa (ex: ABC1D23)"
+             class="border rounded px-3 py-2 uppercase font-mono">
+      <button class="bg-blue-600 hover:bg-blue-700 text-white rounded px-4 py-2">
+        Registrar entrada/saída
+      </button>
+    </form>
+    <p id="msgManual" class="text-sm mb-6 min-h-5"></p>
+
     <div class="bg-white rounded-lg shadow overflow-hidden">
       <table class="w-full text-left">
         <thead class="bg-gray-50 text-sm text-gray-600">
@@ -19,6 +28,7 @@
             <th class="p-3">Entrada</th>
             <th class="p-3">Saída</th>
             <th class="p-3">Permanência</th>
+            <th class="p-3">Valor</th>
           </tr>
         </thead>
         <tbody id="tabela"></tbody>
@@ -39,6 +49,10 @@
       return h > 0 ? `${h}h ${m}min` : `${m}min`;
     }
 
+    function formatarValor(valor) {
+      return 'R$ ' + valor.toFixed(2).replace('.', ',');
+    }
+
     async function carregar() {
       try {
         const resposta = await fetch(`${API}/estadias`);
@@ -49,18 +63,46 @@
 
         // a placa já é validada no backend (só letras e números), então é seguro usar innerHTML
         document.getElementById('tabela').innerHTML = estadias.length === 0
-          ? '<tr><td colspan="4" class="p-3 text-gray-500">Nenhum registro</td></tr>'
+          ? '<tr><td colspan="5" class="p-3 text-gray-500">Nenhum registro</td></tr>'
           : estadias.map(e => `
               <tr class="border-t">
                 <td class="p-3 font-mono font-semibold">${e.placa}</td>
                 <td class="p-3">${formatarData(e.entrada)}</td>
                 <td class="p-3">${e.saida ? formatarData(e.saida) : '<span class="font-semibold text-green-700">No pátio</span>'}</td>
                 <td class="p-3">${e.minutos !== null ? formatarMinutos(e.minutos) : '-'}</td>
+                <td class="p-3">${e.valor !== null ? formatarValor(e.valor) : '-'}</td>
               </tr>`).join('');
       } catch {
         document.getElementById('resumo').textContent = 'Backend fora do ar';
       }
     }
+
+    document.getElementById('formManual').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const input = document.getElementById('placaManual');
+      const msg = document.getElementById('msgManual');
+
+      try {
+        const resposta = await fetch(`${API}/acesso`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ placa: input.value.trim().toUpperCase() }),
+        });
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+          throw new Error(dados.erro || dados.error || dados.mensagem || 'Placa inválida');
+        }
+
+        msg.textContent = `${dados.placa}: ${dados.tipo} registrada`;
+        msg.className = 'text-sm mb-6 min-h-5 text-green-700';
+        input.value = '';
+        carregar();
+      } catch (err) {
+        msg.textContent = err.message === 'Failed to fetch' ? 'Backend fora do ar' : err.message;
+        msg.className = 'text-sm mb-6 min-h-5 text-red-700';
+      }
+    });
 
     carregar();
     setInterval(carregar, 5000);
