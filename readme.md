@@ -20,6 +20,8 @@ Webcam → Python (OpenCV + EasyOCR) → API (TypeScript) → MySQL → painel w
 
 Não há cadastro nem autorização: o sistema trata o estacionamento como aberto, e qualquer placa lida é registrada. A mesma placa só é reenviada depois de 30 segundos, para a câmera não alternar entrada e saída enquanto o carro está parado na frente dela.
 
+![Painel de controle do estacionamento](docs/Captura%20de%20tela%20de%202026-12-08%2010-51-54.png)
+
 ## Estrutura
 
 ```
