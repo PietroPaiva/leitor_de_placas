@@ -5,7 +5,7 @@ def escolherPlaca(resultado):
 
 
 def corrigirPlaca(texto):
-    letraParaNumero = {'Z': '2', 'O': '0', 'I': '1', 'S': '5', 'B': '8'}
+    letraParaNumero = {'Z': '2', 'O': '0', 'I': '1', 'S': '5', 'B': '8', 'T': '1'}
     lista = list(texto)
 
     for posicao in [3, 5, 6]:
