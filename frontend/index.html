@@ -4,31 +4,51 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Controle do Estacionamento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { asfalto: '#1F2933', faixa: '#F5C518', areia: '#F2F1EC' },
+          fontFamily: { titulo: ['"Barlow Condensed"', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
 </head>
-<body class="bg-gray-100 min-h-screen p-8">
-  <main class="max-w-4xl mx-auto">
-    <h1 class="text-2xl font-bold mb-1">Controle do Estacionamento</h1>
-    <p id="resumo" class="text-gray-600 mb-6">Carregando...</p>
+<body class="bg-areia min-h-screen text-asfalto">
+  <header class="bg-asfalto">
+    <div class="max-w-4xl mx-auto px-8 py-6 flex items-end justify-between gap-4">
+      <div>
+        <p class="text-faixa text-sm tracking-widest uppercase">Painel</p>
+        <h1 class="font-titulo text-4xl font-bold text-white leading-none">Controle do Estacionamento</h1>
+      </div>
+      <p id="resumo" class="font-titulo text-2xl font-semibold text-faixa">Carregando...</p>
+    </div>
+    <div class="h-1.5" style="background: repeating-linear-gradient(90deg, #F5C518 0 24px, transparent 24px 40px);"></div>
+  </header>
 
-    <form id="formManual" class="bg-white rounded-lg shadow p-4 mb-2 flex flex-wrap gap-2 items-center">
+  <main class="max-w-4xl mx-auto px-8 py-8">
+    <form id="formManual" class="bg-white border border-gray-300 rounded-lg p-4 flex flex-wrap gap-3 items-center">
       <input id="placaManual" maxlength="8" required placeholder="Placa (ex: ABC1D23)"
-             class="border rounded px-3 py-2 uppercase font-mono">
-      <button class="bg-blue-600 hover:bg-blue-700 text-white rounded px-4 py-2">
+             class="border-2 border-asfalto rounded px-3 py-2 uppercase font-mono font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-faixa">
+      <button class="bg-asfalto text-faixa font-semibold rounded px-5 py-2 hover:bg-black transition">
         Registrar entrada/saída
       </button>
     </form>
-    <p id="msgManual" class="text-sm mb-6 min-h-5"></p>
+    <p id="msgManual" class="text-sm mt-2 mb-6 min-h-5"></p>
 
-    <div class="bg-white rounded-lg shadow overflow-hidden">
+    <div class="bg-white border border-gray-300 rounded-lg overflow-hidden">
       <table class="w-full text-left">
-        <thead class="bg-gray-50 text-sm text-gray-600">
+        <thead class="bg-asfalto text-sm text-gray-200">
           <tr>
-            <th class="p-3">Placa</th>
-            <th class="p-3">Entrada</th>
-            <th class="p-3">Saída</th>
-            <th class="p-3">Permanência</th>
-            <th class="p-3">Valor</th>
+            <th class="p-3 font-medium">Placa</th>
+            <th class="p-3 font-medium">Entrada</th>
+            <th class="p-3 font-medium">Saída</th>
+            <th class="p-3 font-medium">Permanência</th>
+            <th class="p-3 font-medium">Valor</th>
           </tr>
         </thead>
         <tbody id="tabela"></tbody>
@@ -61,16 +81,18 @@
         const dentro = estadias.filter(e => e.saida === null).length;
         document.getElementById('resumo').textContent = `${dentro} carro(s) no pátio`;
 
-        // a placa já é validada no backend (só letras e números), então é seguro usar innerHTML
+
         document.getElementById('tabela').innerHTML = estadias.length === 0
           ? '<tr><td colspan="5" class="p-3 text-gray-500">Nenhum registro</td></tr>'
           : estadias.map(e => `
-              <tr class="border-t">
-                <td class="p-3 font-mono font-semibold">${e.placa}</td>
+              <tr class="border-t border-gray-200 hover:bg-areia">
+                <td class="p-3">
+                  <span class="inline-block bg-white border-2 border-asfalto rounded px-2 py-0.5 font-mono font-bold tracking-widest">${e.placa}</span>
+                </td>
                 <td class="p-3">${formatarData(e.entrada)}</td>
-                <td class="p-3">${e.saida ? formatarData(e.saida) : '<span class="font-semibold text-green-700">No pátio</span>'}</td>
+                <td class="p-3">${e.saida ? formatarData(e.saida) : '<span class="inline-block bg-faixa text-asfalto text-sm font-semibold rounded px-2 py-0.5">No pátio</span>'}</td>
                 <td class="p-3">${e.minutos !== null ? formatarMinutos(e.minutos) : '-'}</td>
-                <td class="p-3">${e.valor !== null ? formatarValor(e.valor) : '-'}</td>
+                <td class="p-3 font-semibold">${e.valor !== null ? formatarValor(e.valor) : '-'}</td>
               </tr>`).join('');
       } catch {
         document.getElementById('resumo').textContent = 'Backend fora do ar';
@@ -95,12 +117,12 @@
         }
 
         msg.textContent = `${dados.placa}: ${dados.tipo} registrada`;
-        msg.className = 'text-sm mb-6 min-h-5 text-green-700';
+        msg.className = 'text-sm mt-2 mb-6 min-h-5 text-green-700';
         input.value = '';
         carregar();
       } catch (err) {
         msg.textContent = err.message === 'Failed to fetch' ? 'Backend fora do ar' : err.message;
-        msg.className = 'text-sm mb-6 min-h-5 text-red-700';
+        msg.className = 'text-sm mt-2 mb-6 min-h-5 text-red-700';
       }
     });
 
